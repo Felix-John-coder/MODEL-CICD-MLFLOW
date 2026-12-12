@@ -1,0 +1,10 @@
+# Virtual environments
+.venv/
+mlflow.db
+mlartifacts/
+
+# Generated ML model files
+*.pkl
+*.pickle
+*.joblib
+

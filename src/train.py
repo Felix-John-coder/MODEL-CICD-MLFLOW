@@ -22,7 +22,7 @@ def train_model():
 
     mlflow.set_tracking_uri(tracking_uri)
     mlflow.set_experiment(EXPERIMENT_NAME)
-
+    mlflow.autolog()
     iris = load_iris()
     X_train, X_test, y_train, y_test = train_test_split(
         iris.data,

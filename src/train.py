@@ -10,9 +10,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-# Databricks (Unity Catalog) needs catalog.schema.model
+
 MODEL_NAME = "workspace.default.iris_flower_classifier"
-# Databricks needs a full workspace path
+
+# Databricks full workspace path
 EXPERIMENT_NAME = "/Users/aghedofelix13@gmail.com/iris-classification"
 
 
@@ -21,8 +22,7 @@ def train_model():
 
     mlflow.set_tracking_uri(tracking_uri)
     mlflow.set_experiment(EXPERIMENT_NAME)
-    # Autolog records parameters, training metrics and the model,
-    # and registers the model in the registry
+   
     mlflow.sklearn.autolog(
         log_models=True,
         log_input_examples=True,

@@ -5,14 +5,13 @@ import mlflow
 import numpy as np
 from mlflow import MlflowClient
 
-# Must match train.py (Unity Catalog needs catalog.schema.model)
-MODEL_NAME = "workspace.default.iris_classifier"
+MODEL_NAME = "workspace.default.iris_flower_classifier"
 MIN_ACCURACY = 0.90
 
 
 def promote_model():
 
-    # Configure MLflow tracking server and Unity Catalog registry.
+  
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "databricks")
     registry_uri = os.getenv("MLFLOW_REGISTRY_URI", "databricks-uc")
 
@@ -89,7 +88,6 @@ def promote_model():
     client.set_model_version_tag(
         MODEL_NAME,
         version,
-        "promotion_status",
         "production"
     )
 

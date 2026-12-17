@@ -1,4 +1,4 @@
-name: Train_promote
+name: Train_ML
 on: 
   workflow_run:
     workflows: ["Test_scan_ML"]

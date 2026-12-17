@@ -1,4 +1,3 @@
-
 import os
 
 import mlflow
@@ -11,18 +10,25 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-MODEL_NAME = "iris-classifier"
-EXPERIMENT_NAME = "iris-classification"
+# Databricks (Unity Catalog) needs catalog.schema.model
+MODEL_NAME = "workspace.default.iris_classifier"
+# Databricks needs a full workspace path
+EXPERIMENT_NAME = "/Users/aghedofelix13@gmail.com/iris-classification"
+
 
 def train_model():
-    tracking_uri = os.getenv(
-        "MLFLOW_TRACKING_URI",
-        "http://127.0.0.1:5000"
-    )
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "databricks")
 
     mlflow.set_tracking_uri(tracking_uri)
     mlflow.set_experiment(EXPERIMENT_NAME)
-    mlflow.autolog()
+    # Autolog records parameters, training metrics and the model,
+    # and registers the model in the registry
+    mlflow.sklearn.autolog(
+        log_models=True,
+        log_input_examples=True,
+        registered_model_name=MODEL_NAME
+    )
+
     iris = load_iris()
     X_train, X_test, y_train, y_test = train_test_split(
         iris.data,
@@ -46,32 +52,13 @@ def train_model():
         predictions = model.predict(X_test)
         accuracy = accuracy_score(y_test, predictions)
 
-        mlflow.log_param("model_type", "RandomForestClassifier")
-        mlflow.log_param("n_estimators", 100)
-        mlflow.log_metric("accuracy", accuracy)
+        # Log the test score under a clear name
+        mlflow.log_metric("test_accuracy", accuracy)
 
-        
-        mlflow.sklearn.log_model(
-            sk_model=model,
-            name="iris_model",
-            registered_model_name=MODEL_NAME,
-            input_example=X_test[:2],
-            skops_trusted_types=[
-                "sklearn.tree._tree.Tree"
-            ]
-        )
-
+        # Find the model version that autolog registered for this run
         client = MlflowClient()
-
-        # Identify the model version created by this run.
-        versions = client.search_model_versions(
-            f"name='{MODEL_NAME}'"
-        )
-
-        matching = [
-            version for version in versions
-            if version.run_id == run.info.run_id
-        ]
+        versions = client.search_model_versions(f"name='{MODEL_NAME}'")
+        matching = [v for v in versions if v.run_id == run.info.run_id]
 
         if not matching:
             raise RuntimeError("Registered model version not found")
@@ -89,6 +76,7 @@ def train_model():
         print(f"Model version: {version}")
         print(f"Model accuracy: {accuracy:.4f}")
         print("Model registered successfully.")
+
 
 if __name__ == "__main__":
     train_model()

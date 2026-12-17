@@ -11,7 +11,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 # Databricks (Unity Catalog) needs catalog.schema.model
-MODEL_NAME = "workspace.default.iris_classifier"
+MODEL_NAME = "workspace.default.iris_flower_classifier"
 # Databricks needs a full workspace path
 EXPERIMENT_NAME = "/Users/aghedofelix13@gmail.com/iris-classification"
 

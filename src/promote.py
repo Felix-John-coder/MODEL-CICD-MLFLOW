@@ -1,4 +1,3 @@
-
 import os
 import sys
 
@@ -6,22 +5,24 @@ import mlflow
 import numpy as np
 from mlflow import MlflowClient
 
-MODEL_NAME = "iris-classifier"
+# Must match train.py (Unity Catalog needs catalog.schema.model)
+MODEL_NAME = "workspace.default.iris_classifier"
+MIN_ACCURACY = 0.90
 
 
 def promote_model():
 
-    # Configure MLflow tracking server.
-    tracking_uri = os.getenv(
-        "MLFLOW_TRACKING_URI",
-        "http://127.0.0.1:5000"
-    )
+    # Configure MLflow tracking server and Unity Catalog registry.
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "databricks")
+    registry_uri = os.getenv("MLFLOW_REGISTRY_URI", "databricks-uc")
 
     mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_registry_uri(registry_uri)
 
     # Initialize registry client.
     client = MlflowClient(
-        tracking_uri=tracking_uri
+        tracking_uri=tracking_uri,
+        registry_uri=registry_uri
     )
 
     print(f"Connected to MLflow: {tracking_uri}")
@@ -41,6 +42,20 @@ def promote_model():
     version = candidate.version
 
     print(f"Candidate model version: {version}")
+
+    # Quality gate: check the test accuracy logged by train.py.
+    run = client.get_run(candidate.run_id)
+    accuracy = run.data.metrics.get("test_accuracy")
+
+    if accuracy is None:
+        raise RuntimeError("test_accuracy metric not found for candidate run")
+
+    print(f"Candidate test accuracy: {accuracy:.4f}")
+
+    if accuracy < MIN_ACCURACY:
+        raise RuntimeError(
+            f"Accuracy {accuracy:.4f} is below the minimum {MIN_ACCURACY}"
+        )
 
     # Load candidate model.
     model = mlflow.pyfunc.load_model(

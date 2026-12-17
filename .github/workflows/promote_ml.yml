@@ -1,0 +1,37 @@
+name: promote_ML
+on:  
+  push: 
+    tags: ["v*"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ml-ci-${{ github.ref }}
+  cancel-in-progress: true
+  
+jobs:
+  promote:
+      runs-on: ubuntu-latest
+      if: github.event_name == 'push' && github.ref_type == 'tag'
+      env:
+        MLFLOW_TRACKING_URI: databricks
+        DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+        DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      steps:
+        - name: check out files
+          uses: actions/checkout@v4
+          with:
+            fetch-depth: 0
+        - name: 
+          uses: actions/setup-python@v5
+          with:
+            python-version: "3.12"
+        - name: install Mlflow
+          run:  | 
+              python -m pip install --upgrade pip
+              pip install mlflow
+        - name: promote model
+          run: python src/promote.py

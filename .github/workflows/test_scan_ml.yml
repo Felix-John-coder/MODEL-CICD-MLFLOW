@@ -4,11 +4,16 @@ on:
   push:
     branches:
       - main
+  # I want my workflow to run only when i push to specific path in my dir and pull anytime
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'requirements.txt'
+      - '.github/workflows/**'
 
   pull_request:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -20,7 +25,7 @@ concurrency:
 
 jobs:
   test:
-    name: Validate ML Project
+    name: Validate ML
     runs-on: ubuntu-latest
 
     steps:

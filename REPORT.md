@@ -2,11 +2,17 @@
 ### Security Scan, Testing, Training and Promotion
 
 **Repository:** [Felix-John-coder/MODEL-CICD-MLFLOW](https://github.com/Felix-John-coder/MODEL-CICD-MLFLOW)
+
 ---
+
 **Model:** Iris flower classifier (scikit-learn Random Forest)
+
 ---
+
 **Stack:** GitHub Actions, Aqua Security Trivy, pytest, MLflow, Databricks (Unity Catalog), Streamlit
+
 ---
+
 **Date:** 18 December 2026
 
 ---

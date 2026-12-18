@@ -143,7 +143,7 @@ If any step fails, the script exits with code 1 and the job fails.
 
 A Streamlit app that loads `models:/<model>@production` from databrick MLflow and lets a user enter the four flower measurements to get a predicted species (setosa, versicolor or virginica). Because it follows the alias, it picks up each newly promoted version without code changes. Its tracking server, model name and alias come from the environment variables `MLFLOW_TRACKING_URI`, `MLFLOW_REGISTERED_MODEL` and `MLFLOW_MODEL_ALIAS`.
 
-### image of streamlit serving app from databrick MLflow connected locally
+### image of streamlit serving `Model` from databrick MLflow connected locally
 ![Delivery Pipeline](docs/image.png)
 
 ---
@@ -172,11 +172,11 @@ Neither value is stored in the repository. Trivy's `secret` scanner also helps c
 | Test accuracy | 0.9 |
 | Latest promoted version | 9 |
 
-#### Image of a successfull workflow run
+### Image of a successfull workflow run
 ![Delivery Pipeline](docs/image_cicd.png)
 
 
-#### Datatbrick showing MLflow Experiment
+### Databrick showing MLflow Experiment
 
 ![Delivery Pipeline](docs/exper.png)
 
@@ -191,14 +191,14 @@ Neither value is stored in the repository. Trivy's `secret` scanner also helps c
 | `INVALID_PARAMETER_VALUE: invalid experiment name` | Databricks needs a full workspace path | Use `/Users/<email>/iris-classification` |
 | Model registration rejected | Unity Catalog needs a three-part name | Use `catalog.schema.model` |
 | `403: token does not have required scopes: all-apis` | Token created with limited scopes | Generate a new token with the `all-apis` scope and update the GitHub secret |
-| `Difficulty setting up a remote MLflow server` | Because this was the first time working with model i faces diffculties trying to figure out how to deploy or use MLflow server remotely | Fixed the issue by using databrick Mlflow server |
+| `Difficulty setting up a remote MLflow server` | Because this was the first time working with model i faced diffculties trying to figure out how to deploy or use MLflow server remotely | Fixed the issue by using databrick Mlflow server |
 
 
 ---
 
 ## 11. Lessons learned
 
-- databrick can be used to deploy an mlflow server
+- Databrick can be used to deploy an mlflow server
 - model training and promotion can be fully automated with CICD
 - Autolog can print a warning and carry on after an error, so later steps should confirm the model version really exists.
 - Unity Catalog aliases replace the older stage system, and moving an alias is also the rollback method.

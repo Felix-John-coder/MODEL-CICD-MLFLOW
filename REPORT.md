@@ -1,9 +1,6 @@
 # CI/CD for ML models -- MLflow
 ### Security Scan, Testing, Training and Promotion
 
-**Repository:** [Felix-John-coder/MODEL-CICD-MLFLOW](https://github.com/Felix-John-coder/MODEL-CICD-MLFLOW)
-
----
 
 **Model:** Iris flower classifier (scikit-learn Random Forest)
 

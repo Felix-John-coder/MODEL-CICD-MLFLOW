@@ -4,9 +4,13 @@ import mlflow
 import pandas as pd
 import streamlit as st
 
-# Keep this aligned with the MLflow server used by src/train.py and src/promote.py.
-TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")
-REGISTERED_MODEL = os.getenv("MLFLOW_REGISTERED_MODEL", "iris-classifier")
+# Keep these aligned with src/train.py and src/promote.py.
+# Every value can be overridden with an environment variable.
+TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "databricks")
+REGISTRY_URI = os.getenv("MLFLOW_REGISTRY_URI", "databricks-uc")
+REGISTERED_MODEL = os.getenv(
+    "MLFLOW_REGISTERED_MODEL", "workspace.default.iris_flower_classifier"
+)
 MODEL_ALIAS = os.getenv("MLFLOW_MODEL_ALIAS", "production")
 
 FEATURES = [
@@ -18,10 +22,24 @@ FEATURES = [
 CLASS_NAMES = ["setosa", "versicolor", "virginica"]
 
 
+def load_databricks_credentials():
+    """Use environment variables, or fall back to Streamlit secrets
+    (for example on Streamlit Community Cloud)."""
+    for key in ("DATABRICKS_HOST", "DATABRICKS_TOKEN"):
+        if not os.getenv(key):
+            try:
+                if key in st.secrets:
+                    os.environ[key] = st.secrets[key]
+            except Exception:
+                pass  # no secrets file: rely on environment variables
+
+
 @st.cache_resource
 def load_production_model():
     """Load the model currently assigned to the production alias."""
+    load_databricks_credentials()
     mlflow.set_tracking_uri(TRACKING_URI)
+    mlflow.set_registry_uri(REGISTRY_URI)
     model_uri = f"models:/{REGISTERED_MODEL}@{MODEL_ALIAS}"
     return mlflow.pyfunc.load_model(model_uri)
 
@@ -36,6 +54,7 @@ st.write(
 with st.sidebar:
     st.subheader("Model configuration")
     st.caption(f"Tracking server: {TRACKING_URI}")
+    st.caption(f"Registry: {REGISTRY_URI}")
     st.caption(f"Registered model: {REGISTERED_MODEL}")
     st.caption(f"Alias: {MODEL_ALIAS}")
     st.info("The app loads the model from MLflow; it does not train a new model.")
@@ -46,8 +65,9 @@ try:
 except Exception as exc:
     st.error("Could not load the production model from MLflow.")
     st.code(
-        "Check that the MLflow server is running, the registered model exists, "
-        "and the production alias is assigned."
+        "Check that DATABRICKS_HOST and DATABRICKS_TOKEN are set, the registered "
+        "model exists, and the production alias is assigned (run the promote "
+        "workflow by pushing a v* tag)."
     )
     st.exception(exc)
     st.stop()
@@ -74,11 +94,11 @@ with col2:
         value=0.2, step=0.1, format="%.1f"
     )
 
-if st.button("Predict flower species", type="primary", use_container_width=True):
+if st.button("Predict flower species", type="primary", width="stretch"):
     input_data = pd.DataFrame(
         [[sepal_length, sepal_width, petal_length, petal_width]],
         columns=FEATURES,
-    )
+    ).astype("float64")
 
     try:
         prediction = model.predict(input_data)
@@ -91,7 +111,7 @@ if st.button("Predict flower species", type="primary", use_container_width=True)
             st.success(f"Predicted species: **{CLASS_NAMES[predicted_class]}**")
             st.caption(f"Model output: {predicted_class}")
             with st.expander("View submitted input"):
-                st.dataframe(input_data, use_container_width=True, hide_index=True)
+                st.dataframe(input_data, width="stretch", hide_index=True)
     except Exception as exc:
         st.error("Prediction failed.")
         st.exception(exc)

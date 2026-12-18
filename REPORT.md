@@ -141,7 +141,10 @@ If any step fails, the script exits with code 1 and the job fails.
 
 ## 7. Serving app (`app.py`)
 
-A Streamlit app that loads `models:/<model>@production` from MLflow and lets a user enter the four flower measurements to get a predicted species (setosa, versicolor or virginica). Because it follows the alias, it picks up each newly promoted version without code changes. Its tracking server, model name and alias come from the environment variables `MLFLOW_TRACKING_URI`, `MLFLOW_REGISTERED_MODEL` and `MLFLOW_MODEL_ALIAS`.
+A Streamlit app that loads `models:/<model>@production` from databrick MLflow and lets a user enter the four flower measurements to get a predicted species (setosa, versicolor or virginica). Because it follows the alias, it picks up each newly promoted version without code changes. Its tracking server, model name and alias come from the environment variables `MLFLOW_TRACKING_URI`, `MLFLOW_REGISTERED_MODEL` and `MLFLOW_MODEL_ALIAS`.
+
+### image of streamlit serving app from databrick MLflow connected locally
+![Delivery Pipeline](docs/image.png)
 
 ---
 
@@ -166,11 +169,19 @@ Neither value is stored in the repository. Trivy's `secret` scanner also helps c
 | Registered model | `workspace.default.iris_flower_classifier` |
 | `candidate` alias | Set by every successful training run |
 | `production` alias | Set by every successful tag promotion |
-| Test accuracy | _add your value from the Databricks run_ |
-| Latest promoted version | _add version number_ |
+| Test accuracy | 0.9 |
+| Latest promoted version | 9 |
 
-_Add screenshots here: the three successful workflow runs, the experiment run page, the model versions page in Catalog showing the aliases, and the Streamlit app._
+#### Image of a successfull workflow run
+![Delivery Pipeline](docs/image_cicd.png)
 
+
+#### Datatbrick showing MLflow Experiment
+
+![Delivery Pipeline](docs/exper.png)
+
+### Databrick showing model promoted
+![Delivery Pipeline](docs/promote.png)
 ---
 
 ## 10. Problems encountered and fixes
@@ -180,27 +191,24 @@ _Add screenshots here: the three successful workflow runs, the experiment run pa
 | `INVALID_PARAMETER_VALUE: invalid experiment name` | Databricks needs a full workspace path | Use `/Users/<email>/iris-classification` |
 | Model registration rejected | Unity Catalog needs a three-part name | Use `catalog.schema.model` |
 | `403: token does not have required scopes: all-apis` | Token created with limited scopes | Generate a new token with the `all-apis` scope and update the GitHub secret |
-| `Cannot set alias... status 'PENDING_REGISTRATION'` | The failed upload left the version unfinished | Fixed the token scope |
-| Duplicate models logged | Autolog and a manual `log_model` call both saved the model | Let autolog log the model and removed the manual call |
+| `Difficulty setting up a remote MLflow server` | Because this was the first time working with model i faces diffculties trying to figure out how to deploy or use MLflow server remotely | Fixed the issue by using databrick Mlflow server |
+
 
 ---
 
 ## 11. Lessons learned
 
-- Scanning and testing before training saves compute and keeps vulnerable or broken code out of the pipeline.
-- Chaining workflows with `workflow_run` makes training depend on a green CI result.
-- Training runs on the CI runner, so each job installs its own libraries.
+- databrick can be used to deploy an mlflow server
+- model training and promotion can be fully automated with CICD
 - Autolog can print a warning and carry on after an error, so later steps should confirm the model version really exists.
 - Unity Catalog aliases replace the older stage system, and moving an alias is also the rollback method.
 - An accuracy gate and a smoke test stop weak or broken models from reaching production.
 
 ---
 
-## 12. Next steps
+## 12. Future Updates
 
-- Make the Streamlit app default to the same model name and tracking URI as the pipeline.
 - Add a GitHub **environment** with a required reviewer so promotion needs approval.
-- Wait for the new model version to reach status `READY` before setting the `candidate` alias.
 - Version data with DVC and add a data validation step.
 - Containerise the app, scan the image with Trivy and deploy it.
 - Monitor accuracy and drift, and use alerts to trigger retraining.
